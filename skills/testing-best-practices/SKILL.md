@@ -1,6 +1,6 @@
 ---
 name: testing-best-practices
-description: "Laravel test design and review. Use when selecting coverage, naming or structuring tests, choosing assertions or test data, isolating dependencies, testing HTTP or security boundaries, improving suite performance, or reviewing test value. Use framework guidance or search-docs for Pest and PHPUnit syntax."
+description: "Laravel test design and review. Use when selecting coverage, naming or structuring tests, choosing assertions or test data, isolating dependencies, testing HTTP or security boundaries, improving suite performance, or reviewing test value, and when explaining what Pest test impact analysis (Tia) reran or replayed. Use framework guidance or search-docs for Pest and PHPUnit syntax."
 license: MIT
 metadata:
   author: laravel
@@ -15,7 +15,7 @@ This project uses Pest. Follow the corresponding guidance in each rule.
 
 ## Test Design first
 
-The Test Design guideline (`.ai/guidelines/test-design/guidelines.md`, TDS) binds every test: state the specification, partition the input space, exhaust finite domains, name the counterexample each test kills, prove each property at the cheapest layer, keep the time budget, and group tests by context. Where this skill and TDS differ, TDS wins.
+Read [`rules/test-design.md`](rules/test-design.md) (TDS) before you write, change, or review any test. It binds every test: state the specification, partition the input space, exhaust finite domains, name the counterexample each test kills, prove each property at the cheapest layer, keep the time budget, and group tests by context. [`rules/test-conventions.md`](rules/test-conventions.md) (TCV) says where tests live and which tools this project uses. Where another rule file of this skill differs from TDS or TCV, TDS and TCV win.
 
 ## Consistency first
 
@@ -44,7 +44,7 @@ Read this section before you write a test.
 1. Read the code under test. Read the tests in the same directory. Identify every decision in the code.
 2. Select every applicable branch in the rule index. Read every selected rule file.
 3. Report each defect in the code to the user before you write a test. Examples are a method with no body, a policy that no action calls, and a write action with no validation. Take each expected value from the requirement, never from what the code does now (VER3). When the code and the requirement differ, never write a test that asserts the defective behavior: the test states the requirement and fails until the defect is fixed (VER2). When the fix is outside the task, or the requirement does not settle the behavior, ask the user (WRK3, EVD6).
-4. Write the tests. Show that each new test fails at its assertion for the rule it names: watch it fail before the change, or break that rule in the smallest way and restore it (VER1, VER2). Run tests only as RUN1 in the Test Runs guideline (`.ai/guidelines/test-runs/guidelines.md`) says: the targeted run of the test files you write or change, then the default run at the end (VER8). The tests must pass, and never by weakening an assertion (VER6).
+4. Write the tests. Show that each new test fails at its assertion for the rule it names: watch it fail before the change, or break that rule in the smallest way and restore it (VER1, VER2). Run tests only as RUN1 in the Test Runs guideline (`.ai/guidelines/test-runs/guidelines.blade.php`) says: the targeted run of the test files you write or change, then the default run at the end (VER8). The tests must pass, and never by weakening an assertion (VER6).
 5. Check every applicable item in `rules/review.md` and every selected rule file. Resolve every mismatch before completion.
 
 ## Rule index
@@ -53,6 +53,8 @@ Most changes need more than one rule file.
 
 | Subject | Rule file |
 | --- | --- |
+| Designing any test: specification, input classes, speed, and grouping (always read) | [`rules/test-design.md`](rules/test-design.md) |
+| Where test files live and which test tools the project uses | [`rules/test-conventions.md`](rules/test-conventions.md) |
 | Test framework features that may already do the work | [`rules/finding-features.md`](rules/finding-features.md) |
 | File layout, test names, and groups | [`rules/naming.md`](rules/naming.md) |
 | Arrange-act-assert and choosing the correct assertion | [`rules/assertions.md`](rules/assertions.md) |
@@ -61,4 +63,6 @@ Most changes need more than one rule file.
 | Fakes, mocks, outbound HTTP, time, randomness, and databases | [`rules/isolation.md`](rules/isolation.md) |
 | Escaping, injection, cross-tenant access, and privilege checks | [`rules/security.md`](rules/security.md) |
 | Finding a slow suite, file, or test (Tia profile, timing, xhprof) and environment settings | [`rules/performance.md`](rules/performance.md) |
+| What Tia reruns, replays, and cannot see, and hub files | [`rules/test-impact-analysis.md`](rules/test-impact-analysis.md) |
+| The project's test run setup, run timings, and test databases | [`rules/test-runs.md`](rules/test-runs.md) |
 | Reviewing a test or suite | [`rules/review.md`](rules/review.md) |

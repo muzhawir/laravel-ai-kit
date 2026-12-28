@@ -1,7 +1,7 @@
 # Test Conventions (TCV)
 
-This project's test layout and test tooling, on top of PEST. Each rule has an ID (e.g. TCV2) for reports to cite and names the principles
-it rests on.
+This project's test layout and test tooling, on top of the Pest guideline (PEST). TCV1 applies when the project uses Filament. Each rule
+has an ID (e.g. TCV2) for reports to cite and names the principles it rests on.
 
 - **TCV1. Filament tests follow `/filament-toolkit`** (DSG3). Before writing a Filament test, load the `/filament-toolkit` skill, whose
   `rules/testing.md` sets its structure (five describe blocks, `->call('loadTable')`, `TestAction`, importer tests). Filament code maps to

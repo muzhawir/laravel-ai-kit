@@ -1,131 +1,194 @@
 # Laravel AI Kit
 
-Guidelines and skills for AI coding agents (Claude Code, OpenCode, Zed, and others) working on Laravel and Filament projects.
+> Read the Indonesian version [here](README_ID.md).
 
-Read the Indonesian version here: [README_ID.md](README_ID.md).
+## Introduction
 
-## Requirements
+Laravel AI Kit is a curated collection of guidelines and skills that help AI coding agents write consistent, secure, and well-tested Laravel and Filament applications. It builds on [Laravel Boost](https://laravel.com/php/docs/boost) and supports any agent that reads `CLAUDE.md` or `AGENTS.md`.
 
-This kit needs **Laravel Boost**. Read how it works and how to install it here: https://laravel.com/php/docs/boost
+## Installation and Updating
 
-## How it works
+Before installing the kit, ensure that [Laravel Boost](https://laravel.com/php/docs/boost) is installed in your application. Then, run the following command from the root directory of your project:
 
-1. You clone this repository into the `.ai` directory of a Laravel project.
-2. Laravel Boost reads `.ai` and generates `CLAUDE.md`, `AGENTS.md`, `.claude/`, and `.agents/`.
-3. Your AI agent reads what Boost generated.
+```bash
+curl -fsSL https://raw.githubusercontent.com/muzhawir/laravel-ai-kit/main/install.sh | bash
+```
 
-Always edit the files in `.ai`. Boost overwrites its own sections of `CLAUDE.md` and `AGENTS.md` on every update.
+To update the kit, run the same command again. The installer requires Git and a Unix-like environment. Windows users should run it within WSL.
 
-## Install
+### Installing a Specific Version
 
-Run these commands from the project root.
+The latest version is installed by default. To install a version that matches your Laravel and Filament releases, provide its tag:
 
-**1. Add these lines to the project's `.gitignore`**, so the kit and the files generated from it stay out of the project's history:
+```bash
+curl -fsSL https://raw.githubusercontent.com/muzhawir/laravel-ai-kit/main/install.sh | bash -s -- 1.0.0
+```
+
+| Version | Laravel | Filament |
+| --- | --- | --- |
+| `1.0.0` | 13 | 5 |
+
+The kit remains on the selected version when it is updated. To switch to the latest version, provide `main` as the version.
+
+### Manual Installation
+
+If you prefer not to use the installer, add the following entries to your project's `.gitignore` file:
 
 ```gitignore
-/.ai
+/.ai-kit
+/.ai/guidelines
+/.ai/skills
 /.agents
 /.claude
 /AGENTS.md
 /CLAUDE.md
 ```
 
-**2. Clone the kit:**
+Next, clone the repository, link its directories, and regenerate the Boost files:
 
 ```bash
-git clone https://github.com/muzhawir/laravel-ai-kit.git .ai
-```
-
-**3. Let Boost read it.** If Boost is not set up in the project yet, follow the [Boost documentation](https://laravel.com/php/docs/boost). If it is, run:
-
-```bash
+git clone https://github.com/muzhawir/laravel-ai-kit.git .ai-kit
+mkdir -p .ai
+ln -s ../.ai-kit/guidelines .ai/guidelines
+ln -s ../.ai-kit/skills .ai/skills
 php artisan boost:update
 ```
 
-## Versions
+## Agent Configuration
 
-| Tag | Laravel | Filament |
+Depending on the tools used by your application, the generated `CLAUDE.md` and `AGENTS.md` files may exceed 90 KB. Some agents limit how much of these files they read, and any guidelines beyond that limit are ignored. You may check the size of the generated file using the following command:
+
+```bash
+wc -c AGENTS.md
+```
+
+| Agent | Limit | Configurable | Documentation |
+| --- | --- | --- | --- |
+| Claude Code | None below 4 MiB; a warning is displayed from 40,000 characters with a 200K context window | Not required | [Memory](https://code.claude.com/docs/en/memory#my-claude-md-is-too-large) |
+| OpenAI Codex | 32 KiB for all project `AGENTS.md` files combined | Yes | [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) |
+| Google Antigravity | 24,000 bytes per file, and 20,000 tokens for all active rules | No | [Rules](https://antigravity.google/docs/rules#size-limits-and-token-budgets) |
+
+### OpenAI Codex
+
+To raise the limit to 128 KiB, add the following option to the top of your `~/.codex/config.toml` file, before any `[table]` heading:
+
+```toml
+project_doc_max_bytes = 131072
+```
+
+Then, start a new Codex session to apply the change.
+
+### Google Antigravity
+
+Antigravity does not provide an option to raise its limit. Instead, create a `GEMINI.md` file in the root directory of your project that instructs the agent to read the complete file:
+
+```markdown
+Before starting any task, read `AGENTS.md` in full, in several parts if necessary, and follow every rule it contains.
+```
+
+## How It Works
+
+The kit is cloned into the `.ai-kit` directory and linked into the `.ai` directory, where Laravel Boost discovers custom guidelines and skills. Boost then generates the files that your agent reads:
+
+```mermaid
+flowchart TD
+    kit[".ai-kit"] -->|linked into| ai[".ai/guidelines and .ai/skills"]
+    ai -->|read by| boost["Laravel Boost"]
+    boost -->|generates| out["CLAUDE.md, AGENTS.md, .claude, .agents"]
+    out -->|read by| agent["AI agent"]
+```
+
+The installer updates your `.gitignore` file so that only your project's own rules are committed:
+
+| Path | Description | Committed |
 | --- | --- | --- |
-| `1.0.0` | 13 | 5 |
+| `.ai-kit` | The Laravel AI Kit repository | No |
+| `.ai/guidelines`, `.ai/skills` | Symbolic links to the kit | No |
+| `.ai/rules` | Project rules managed by Laravel Boost | Yes |
+| `CLAUDE.md`, `AGENTS.md`, `.claude`, `.agents` | Files generated by Laravel Boost | No |
 
-The `main` branch always holds the latest version. For a project on an older Laravel or Filament, check out the matching tag after cloning:
+## Customization
+
+To customize a guideline or skill, edit the corresponding file in the `.ai-kit` directory, then regenerate the Boost files:
 
 ```bash
-cd .ai
-git checkout 1.0.0
-cd ..
 php artisan boost:update
 ```
 
-## Update
+Changes should not be made directly to `CLAUDE.md` or `AGENTS.md`, as Boost overwrites its sections of these files.
 
-Get the latest version:
+The `.ai-kit` directory is a standalone Git repository. Commit your changes within it before updating, and the installer will reapply them on top of the latest version.
 
-```bash
-cd .ai
-git pull
-cd ..
-php artisan boost:update
-```
+### Project-Specific Content
 
-After editing a file in `.ai` yourself, run the same `boost:update` command. `.ai` is a Git repository of its own, so commit your changes from inside it.
+Some files contain conventions from the project in which this kit was originally developed. Review the following files and adapt them to your application:
 
-## Guidelines
-
-Rules the agent loads in every session. Click a name to read the full document.
-
-| Guideline | What it covers |
-| --- | --- |
-| [engineering-principles](guidelines/engineering-principles/guidelines.md) | The base of everything else: safety, evidence, correct data, security, performance, design, and verification |
-| [laravel](guidelines/laravel/core.blade.php) | How to create files, models, and APIs in Laravel |
-| [modern-php](guidelines/modern-php/guidelines.md) | Strict types and the idioms of the PHP version the app runs on |
-| [enforce-tests](guidelines/enforce-tests.blade.php) | Every behavior ships with a test |
-| [test-design](guidelines/test-design/guidelines.md) | How to design tests that are correct, fast, and organized |
-| [test-conventions](guidelines/test-conventions/guidelines.md) | Where tests live and which test tools the project uses |
-| [test-runs](guidelines/test-runs/guidelines.md) | Which test command to run, when, and how to read its result |
-| [test-impact-analysis](guidelines/test-impact-analysis/guidelines.md) | How Pest reruns only the affected tests (Tia), and its limits |
-| [pest](guidelines/pest/core.blade.php) | Writing and running Pest tests, and building test data |
-| [pest-plugin-agent](guidelines/pestphp/pest-plugin-agent/core.blade.php) | Quick one-off checks without a test file |
-| [static-analysis](guidelines/static-analysis/guidelines.md) | PHPStan and type coverage |
-| [duster](guidelines/tightenco/duster/core.blade.php) | Formatting PHP with Duster, only in the files you changed |
-| [pint](guidelines/pint/core.blade.php) | Pint runs only through Duster |
-| [ddev](guidelines/ddev/guidelines.md) | For projects that run in DDEV: which commands run in the container, and how to keep its databases safe |
-| [debugbar](guidelines/debugbar/guidelines.md) | Read the recorded request before guessing at a bug |
-| [generated-files](guidelines/generated-files/guidelines.md) | Files that must never be edited by hand |
-| [sub-agents](guidelines/sub-agents/guidelines.md) | When and how to split work across sub-agents |
-| [wrap-up](guidelines/wrap-up/guidelines.md) | When to offer the `wrap-up` skill |
-
-## Skills
-
-Instructions the agent loads only when the task needs them.
-
-| Skill | When it is used |
-| --- | --- |
-| [commit](skills/commit/SKILL.md) | Writing commit messages in the Linux kernel style and creating the commits |
-| [squash-commit](skills/squash-commit/SKILL.md) | Summarizing a branch into one squash-merge message |
-| [wrap-up](skills/wrap-up/SKILL.md) | Reviewing the diff and running every quality gate before closing a task |
-| [filament-toolkit](skills/filament-toolkit/SKILL.md) | Writing, reviewing, or refactoring Filament v5 code |
-| [filament-toolkit-upgrade](skills/filament-toolkit-upgrade/SKILL.md) | Keeping `filament-toolkit` in sync with new Filament releases (needs Python 3.15 and Node.js) |
-| [laravel-best-practices](skills/laravel-best-practices/SKILL.md) | Writing, reviewing, or refactoring Laravel code |
-| [testing-best-practices](skills/testing-best-practices/SKILL.md) | Designing and reviewing tests |
-| [debug-using-debugbar](skills/debug-using-debugbar/SKILL.md) | Investigating errors and slow pages from requests recorded by Laravel Debugbar |
-| [laravel-backup](skills/laravel-backup/SKILL.md) | Configuring backups with `spatie/laravel-backup` |
-
-## Before you use it
-
-Boost installs every file in `guidelines/`; there is no way to pick only some. They assume Pest, Duster, and PHPStan, and some still describe the project they were written for. Review these first, and edit or delete what does not fit:
-
-- `guidelines/ddev`: delete it if the project does not use DDEV
-- `guidelines/debugbar`
-- `guidelines/generated-files`
-- `guidelines/test-conventions`
+- `guidelines/ddev`
 - `guidelines/test-runs`
-- the `Project Conventions` sections in `skills/filament-toolkit/rules`
+- `skills/debug-using-debugbar`
+- `skills/filament-toolkit/rules` (the "Project Conventions" sections)
+- `skills/testing-best-practices/rules` (`performance.md`, `test-conventions.md`, and `test-runs.md`)
+- `skills/wrap-up` (requires Duster, PHPStan, and Pest)
 
-## License and credits
+## Available Guidelines
 
-Released under the [MIT License](LICENSE). These skills are modified versions of skills from other projects, also under the MIT License ([details](THIRD_PARTY_LICENSES.md)):
+Guidelines are loaded at the start of every session. Guidelines for tools that are not used by your application are excluded automatically.
+
+| Guideline | Description | Included When |
+| --- | --- | --- |
+| [engineering-principles](guidelines/engineering-principles/guidelines.md) | Core principles covering safety, evidence, data integrity, security, performance, design, and verification | Always |
+| [skill-routing](guidelines/skill-routing/guidelines.blade.php) | The skill required for each type of task | Always |
+| [laravel](guidelines/laravel/core.blade.php) | Conventions for generating files, models, and APIs | Always |
+| [modern-php](guidelines/modern-php/guidelines.md) | Strict typing and idioms for the installed PHP version | Always |
+| [enforce-tests](guidelines/enforce-tests.blade.php) | Test coverage requirements for every behavior | Always |
+| [sub-agents](guidelines/sub-agents/guidelines.md) | Criteria for delegating work to sub-agents | Always |
+| [wrap-up](guidelines/wrap-up/guidelines.md) | When to propose the `wrap-up` skill | Always |
+| [pest](guidelines/pest/core.blade.php) | Writing and running Pest tests, including test data | Pest is installed |
+| [pest-plugin-agent](guidelines/pestphp/pest-plugin-agent/core.blade.php) | Verifying behavior without creating a test file | `pestphp/pest-plugin-agent` is installed |
+| [test-runs](guidelines/test-runs/guidelines.blade.php) | Test commands, execution rules, and interpreting results | `tests/Pest.php` references `TIA_OFF` |
+| [test-impact-analysis](guidelines/test-impact-analysis/guidelines.blade.php) | Preserving the state of Pest's test impact analysis | Test impact analysis is enabled in `tests/Pest.php` |
+| [static-analysis](guidelines/static-analysis/guidelines.blade.php) | PHPStan and type coverage requirements | PHPStan is installed |
+| [duster](guidelines/tightenco/duster/core.blade.php) | Code formatting and linting with Duster | Duster is installed |
+| [pint](guidelines/pint/core.blade.php) | Code formatting with Pint, or through Duster when available | Pint or Duster is installed |
+| [ddev](guidelines/ddev/guidelines.blade.php) | Running commands in DDEV and protecting its databases | `.ddev/config.yaml` exists |
+| [debugbar](guidelines/debugbar/guidelines.blade.php) | Diagnosing issues from recorded requests | Laravel Debugbar is installed |
+| [generated-files](guidelines/generated-files/guidelines.blade.php) | Files that must not be edited manually | Filament Shield is installed |
+
+## Available Skills
+
+Skills are loaded on demand, when they are relevant to the current task.
+
+| Skill | Description |
+| --- | --- |
+| [laravel-best-practices](skills/laravel-best-practices/SKILL.md) | Writing, reviewing, and refactoring Laravel code |
+| [filament-toolkit](skills/filament-toolkit/SKILL.md) | Writing, reviewing, and refactoring Filament v5 code |
+| [filament-toolkit-upgrade](skills/filament-toolkit-upgrade/SKILL.md) | Synchronizing `filament-toolkit` with new Filament releases (requires Python 3.15 and Node.js) |
+| [testing-best-practices](skills/testing-best-practices/SKILL.md) | Designing, reviewing, and optimizing tests |
+| [debug-using-debugbar](skills/debug-using-debugbar/SKILL.md) | Investigating errors and slow requests recorded by Laravel Debugbar |
+| [laravel-backup](skills/laravel-backup/SKILL.md) | Configuring backups with `spatie/laravel-backup` |
+| [dispatch-sub-agents](skills/dispatch-sub-agents/SKILL.md) | Delegating work to sub-agents and verifying the results |
+| [commit](skills/commit/SKILL.md) | Writing commit messages in the Linux kernel style |
+| [squash-commit](skills/squash-commit/SKILL.md) | Summarizing a branch into a single squash-merge message |
+| [wrap-up](skills/wrap-up/SKILL.md) | Reviewing changes and running all quality checks before completing a task |
+
+## Uninstalling
+
+To remove the kit from your project, run the installer with the `--uninstall` option:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/muzhawir/laravel-ai-kit/main/install.sh | bash -s -- --uninstall
+```
+
+Project rules stored in `.ai/rules` are preserved. If `.ai-kit` contains changes that have not been pushed, the installer stops without removing anything.
+
+## Credits
+
+The following skills are modified versions of skills from other open-source projects. See [Third-Party Licenses](THIRD_PARTY_LICENSES.md) for details.
 
 - `laravel-best-practices` and `testing-best-practices`: [laravel/boost](https://github.com/laravel/boost), Copyright (c) Taylor Otwell
 - `debug-using-debugbar`: [barryvdh/laravel-debugbar](https://github.com/barryvdh/laravel-debugbar), Copyright (C) 2013-present Barry vd. Heuvel
 - `laravel-backup`: [spatie/laravel-backup](https://github.com/spatie/laravel-backup), Copyright (c) Spatie bvba
+
+## License
+
+Licensed under the [MIT license](LICENSE).

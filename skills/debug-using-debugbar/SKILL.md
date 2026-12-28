@@ -14,8 +14,8 @@ metadata:
     author: "https://github.com/muzhawir"
     governed-by: ".ai/guidelines/engineering-principles/guidelines.md"
     depends-on:
-        - ".ai/guidelines/debugbar/guidelines.md"
-        - ".ai/guidelines/test-runs/guidelines.md"
+        - ".ai/guidelines/debugbar/guidelines.blade.php"
+        - ".ai/guidelines/test-runs/guidelines.blade.php"
     updated-at: "2026-12-28"
 ---
 
@@ -43,7 +43,7 @@ Commands are written bare (`php artisan`): run them where the project's environm
    ```
 5. Trace the problem to source code using backtraces and explain its mechanism (EVD5). Before changing code, write a test that
    fails because of the problem — for a query-count problem, one that asserts the count (PRF3) — then fix until it passes and keep
-   it (VER2). Run tests as RUN1 in the Test Runs guideline (`.ai/guidelines/test-runs/guidelines.md`) says.
+   it (VER2). Run tests as RUN1 in the Test Runs guideline (`.ai/guidelines/test-runs/guidelines.blade.php`) says.
 
 If the storage is empty, there is nothing to debug yet — ask the user to exercise the page or endpoint first, then run
 `debugbar:find` again. Trigger it yourself only when the request is read-only. Never trigger a request that writes data, sends
@@ -76,8 +76,11 @@ php artisan debugbar:find --min-queries=20
 
 Queued jobs and Artisan commands are stored with `method` set to `JOB` or `CLI`, only while `debugbar.collect_jobs` is on
 (`DEBUGBAR_COLLECT_JOBS=true` in `.env`). Debugbar itself stores a job only on `JobProcessed`, which the worker never fires for a job
-that throws; `App\Listeners\RecordFailedJobInDebugbar` stores such an attempt with its exception. A job killed by its timeout leaves no
-record: read it from the log (Boost `last-error`, `read-log-entries`) and the `failed_jobs` table, read-only (DBG3).
+that throws; `App\Listeners\RecordFailedJobInDebugbar` stores such an attempt with its exception.
+
+**DBG3. Know what it does not record** (VER8, WRK7). No record exists for a job killed by its timeout, a job run while the setting is off or
+before the worker restarted with it, or an error raised before the app boots: read the log (Boost `last-error`, `read-log-entries`) and the
+`failed_jobs` table, read-only (HNT4). Say which source the evidence came from.
 
 ```bash
 php artisan debugbar:find --method=JOB      # queued jobs
@@ -88,6 +91,9 @@ php artisan debugbar:find --method=CLI      # artisan commands
 
 A Filament page loads with one `GET` (e.g. `/office/employees`); everything after it (an action, a form field update, a table sort or
 filter, a modal) is a `POST /livewire-<hash>/update`, so the URI alone never tells which click it was.
+
+**DBG2. Find the request by time and component** (EVD1). List recent requests with `php artisan debugbar:find --max=30` (add `--issues` for
+errors and slow pages), then:
 
 - Match the time the user gives, then skip the `Filament\Livewire\DatabaseNotifications` polling, which posts every 30 seconds.
 - `debugbar:get <id> --collector=livewire` names each component on the request and its state (`mountedActions` shows the open action);

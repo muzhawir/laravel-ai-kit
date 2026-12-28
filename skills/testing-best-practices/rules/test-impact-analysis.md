@@ -1,11 +1,8 @@
 # Test Impact Analysis (TIA)
 
-Pest's test impact analysis (Tia), turned on for every local run with `pest()->tia()->locally()` in `tests/Pest.php`, records which
-source files each test file executes, through a coverage driver (PCOV or Xdebug), and on later runs executes only the tests a change can
-reach, replaying the cached results of the rest. Its state lives in the directory `pest()->tia()->directory()` names, or under
-`~/.pest/tia/` by default. Know what it reruns, to predict a run's cost and never trust a replay it cannot vouch for (EVD1, VER8).
-Commands are written bare (`php artisan test`): run them where, and in the form, the project's environment and test-run rules say. Each
-rule has an ID (e.g. TIA3) for reports to cite and names the principles it rests on.
+Applies when `tests/Pest.php` turns on Pest's test impact analysis (Tia). What Tia reruns and how to keep its runs small: use it to predict
+a run's cost, and never trust a replay Tia cannot vouch for (EVD1, VER8). TIA2, TIA3, and TIA5 are in the Test Impact Analysis guideline.
+Commands are written bare (`php artisan test`): run them where, and in the form, the project's environment and test-run rules say.
 
 ## What It Reruns
 
@@ -45,15 +42,7 @@ rule has an ID (e.g. TIA3) for reports to cite and names the principles it rests
   reruns only what the merge changed, and every branch made from that commit replays `main`'s results. With uncommitted changes, ask
   first. When a branch's first run reports no replayed results, `main` had no baseline: say so, since that run executes nearly every test
   once.
-- **TIA2. Keep a branch's history while you work on it** (WRK3). Add a new commit instead of amending, rebasing, or resetting to an earlier
-  one. When the user asks for a rewrite, do it and say once that the next run executes every test.
-- **TIA3. Purge the state only after a runtime change it cannot see** (the list above; SAF1, VER8): never to clean up, after a refactor,
-  or because a run reported a stale or unreadable graph, which Tia rebuilds by itself; a purge also drops `main`'s baseline. Purge only in
-  the step the project's wrap-up procedure names; the next full run reports `fresh graph`. The purge deletes, in the state directory,
-  exactly the files Pest's `--fresh` would: `graph.json`, `affected.json`, `coverage.*`, `fetch-cooldown.json`, and `worker-*`.
 - **TIA4. Put new logic outside hub files** (DSG2, WRK3). An edit to a hub file reruns nearly the whole suite, so new logic goes in the
   narrowest class that needs it, never in a class every boot runs: e.g. a class a package registers at boot delegates its bulky parts
   (schemas, tables, rules) to classes only the code that renders them loads. Before adding to a file that may be a hub, check its reach
   with `scripts/tia-profile.php --reach=<path>`. Moving existing logic out of a hub file is a refactor: propose it, never do it in passing.
-- **TIA5. Sub-agents leave the state alone** (SAF5, AGT7). Purging the Tia state, a Tia-off run of the whole suite, and the full Tia run
-  belong to the orchestrator.

@@ -2,7 +2,7 @@
 
 These settings apply to the project, not to individual tests. Read `rules/isolation.md` for choices within a test.
 
-In this project, tests run only as RUN1 in the Test Runs guideline (`.ai/guidelines/test-runs/guidelines.md`) says, and no CI runs the suite. Never run `vendor/bin/pest`, and never add an option RUN1 does not list. A setting below that the project lacks is a proposal for the user, not a change to make in passing (WRK3).
+In this project, tests run only as RUN1 in the Test Runs guideline (`.ai/guidelines/test-runs/guidelines.blade.php`) says, and no CI runs the suite. Never run `vendor/bin/pest`, and never add an option RUN1 does not list. A setting below that the project lacks is a proposal for the user, not a change to make in passing (WRK3).
 
 Fetch `https://pestphp.com/docs/optimizing-tests` for Pest options that make test runs faster.
 Verify each flag in the documentation of the installed version before proposing it (EVD3).
@@ -49,7 +49,7 @@ Not used in this project: sharding needs CI, and no CI runs the suite. Do not ru
 
 ## How to find a slow test
 
-Work from the whole suite down to one function. Each step narrows where the time goes; stop as soon as the cause is clear. Design the fix by the Test Design guideline (TDS6 to TDS8), and never make a test faster by asserting less (TDS13).
+Work from the whole suite down to one function. Each step narrows where the time goes; stop as soon as the cause is clear. Design the fix by `rules/test-design.md` (TDS6 to TDS8), and never make a test faster by asserting less (TDS13).
 
 1. **The suite.** After a default run, Tia's cache holds every test's duration from its last real run. Read it:
 

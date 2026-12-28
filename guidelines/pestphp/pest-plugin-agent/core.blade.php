@@ -1,3 +1,4 @@
+@if (\Composer\InstalledVersions::isInstalled('pestphp/pest-plugin-agent'))
 # Pest Agent Plugin (PRB)
 
 Replaces the `pestphp/pest-plugin-agent` package's Boost rules, which call `vendor/bin/pest` directly (PEST2) and give install steps for
@@ -16,3 +17,4 @@ for reports to cite and names the principles it rests on.
 - **PRB4. Browser checks run only where the project set them up** (SAF1, DSG5). `visit()` needs `pestphp/pest-plugin-browser` and
   Playwright where tests run. When either is missing, write no browser test or `visit()` snippet, and ask the user before installing or
   setting up anything.
+@endif

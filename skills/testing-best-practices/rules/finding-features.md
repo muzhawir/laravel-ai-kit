@@ -6,7 +6,7 @@ Pest adds features faster than this skill can list them. Find an existing featur
 - Fetch `https://pestphp.com/llms.txt` for the complete feature list and additions in each release.
 - If a search returns no results, tell the user that the installed version does not provide the feature. Do not write an API that you have not confirmed.
 
-Search for a feature in this table before you write the code by hand. The table names features to look up, not commands to run: tests run only as RUN1 in the Test Runs guideline (`.ai/guidelines/test-runs/guidelines.md`) says.
+Search for a feature in this table before you write the code by hand. The table names features to look up, not commands to run: tests run only as RUN1 in the Test Runs guideline (`.ai/guidelines/test-runs/guidelines.blade.php`) says.
 
 | Work that you need | Term to search for |
 | --- | --- |

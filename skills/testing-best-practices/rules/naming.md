@@ -4,7 +4,7 @@
 
 - Name each test file `{ClassName}Test.php`.
 - Place each test file at the same relative path as the class under test, under `tests/Feature/`. The class `app/Actions/DeleteTeam.php` gets the test `tests/Feature/Actions/DeleteTeamTest.php`. Use `tests/Unit/` only for framework-free code.
-- Filament code maps to test files as TCV1 in the Test Conventions guideline (`.ai/guidelines/test-conventions/guidelines.md`) says.
+- Filament code maps to test files as TCV1 in `rules/test-conventions.md` says.
 - Follow the project's convention for fixture files. If none exists, put fixtures in `tests/Fixtures/` and load them by path.
 - Move large literal values out of the test body and into fixture files.
 

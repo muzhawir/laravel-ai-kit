@@ -1,131 +1,194 @@
 # Laravel AI Kit
 
-Kumpulan guideline dan skill untuk agent AI (Claude Code, OpenCode, Zed, dan lainnya) di proyek Laravel dan Filament.
+> Baca versi bahasa Inggris [di sini](README.md).
 
-Baca versi bahasa Inggris di sini: [README.md](README.md).
+## Pendahuluan
 
-## Kebutuhan
+Laravel AI Kit adalah kumpulan guideline dan skill yang membantu AI coding agent menulis aplikasi Laravel dan Filament secara konsisten, aman, dan teruji. Kit ini dibangun di atas [Laravel Boost](https://laravel.com/php/docs/boost) dan mendukung semua agent yang membaca `CLAUDE.md` atau `AGENTS.md`.
 
-Kit ini membutuhkan **Laravel Boost**. Pelajari cara kerja dan cara memasangnya di sini: https://laravel.com/php/docs/boost
+## Instalasi dan Pembaruan
 
-## Cara kerjanya
+Sebelum memasang kit ini, pastikan [Laravel Boost](https://laravel.com/php/docs/boost) telah terpasang di aplikasi kamu. Selanjutnya, jalankan perintah berikut dari direktori root proyek:
 
-1. Repo ini di-clone ke folder `.ai` di dalam proyek Laravel.
-2. Laravel Boost membaca `.ai`, lalu membuat `CLAUDE.md`, `AGENTS.md`, `.claude/`, dan `.agents/`.
-3. Agent AI membaca hasil buatan Boost itu.
+```bash
+curl -fsSL https://raw.githubusercontent.com/muzhawir/laravel-ai-kit/main/install.sh | bash
+```
 
-Jadi yang diedit selalu isi `.ai`. Boost menimpa bagian buatannya di `CLAUDE.md` dan `AGENTS.md` setiap kali diperbarui.
+Untuk memperbarui kit, jalankan kembali perintah yang sama. Installer memerlukan Git dan lingkungan berbasis Unix. Pengguna Windows perlu menjalankannya melalui WSL.
 
-## Pasang
+### Memasang Versi Tertentu
 
-Jalankan dari root proyek.
+Secara default, installer memasang versi terbaru. Untuk memasang versi yang sesuai dengan rilis Laravel dan Filament kamu, sertakan tag versi tersebut:
 
-**1. Tambahkan baris ini ke `.gitignore` proyek**, supaya kit dan hasil generate-nya tidak masuk ke history proyek:
+```bash
+curl -fsSL https://raw.githubusercontent.com/muzhawir/laravel-ai-kit/main/install.sh | bash -s -- 1.0.0
+```
+
+| Versi | Laravel | Filament |
+| --- | --- | --- |
+| `1.0.0` | 13 | 5 |
+
+Kit akan tetap menggunakan versi yang dipilih saat diperbarui. Untuk beralih ke versi terbaru, gunakan `main` sebagai versi.
+
+### Instalasi Manual
+
+Untuk memasang kit tanpa installer, tambahkan entri berikut ke file `.gitignore` proyek:
 
 ```gitignore
-/.ai
+/.ai-kit
+/.ai/guidelines
+/.ai/skills
 /.agents
 /.claude
 /AGENTS.md
 /CLAUDE.md
 ```
 
-**2. Clone kit:**
+Selanjutnya, clone repositori, buat symbolic link, lalu perbarui file yang dihasilkan Boost:
 
 ```bash
-git clone https://github.com/muzhawir/laravel-ai-kit.git .ai
-```
-
-**3. Biarkan Boost membacanya.** Kalau Boost belum terpasang di proyek, ikuti [dokumentasi Boost](https://laravel.com/php/docs/boost). Kalau sudah, jalankan:
-
-```bash
+git clone https://github.com/muzhawir/laravel-ai-kit.git .ai-kit
+mkdir -p .ai
+ln -s ../.ai-kit/guidelines .ai/guidelines
+ln -s ../.ai-kit/skills .ai/skills
 php artisan boost:update
 ```
 
-## Versi
+## Konfigurasi Agent
 
-| Tag | Laravel | Filament |
+Bergantung pada tool yang digunakan aplikasi kamu, ukuran file `CLAUDE.md` dan `AGENTS.md` yang dihasilkan dapat melebihi 90 KB. Beberapa agent membatasi seberapa banyak isi file yang dibaca, dan guideline yang melewati batas tersebut akan diabaikan. Gunakan perintah berikut untuk memeriksa ukuran file:
+
+```bash
+wc -c AGENTS.md
+```
+
+| Agent | Batas | Dapat Diubah | Dokumentasi |
+| --- | --- | --- | --- |
+| Claude Code | Tidak ada di bawah 4 MiB; peringatan muncul mulai 40.000 karakter pada context window 200K | Tidak diperlukan | [Memory](https://code.claude.com/docs/en/memory#my-claude-md-is-too-large) |
+| OpenAI Codex | 32 KiB untuk gabungan semua file `AGENTS.md` proyek | Ya | [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) |
+| Google Antigravity | 24.000 byte per file, dan 20.000 token untuk semua aturan yang aktif | Tidak | [Rules](https://antigravity.google/docs/rules#size-limits-and-token-budgets) |
+
+### OpenAI Codex
+
+Untuk menaikkan batas menjadi 128 KiB, tambahkan opsi berikut di bagian paling atas file `~/.codex/config.toml`, sebelum judul `[table]` mana pun:
+
+```toml
+project_doc_max_bytes = 131072
+```
+
+Selanjutnya, mulai sesi Codex baru untuk menerapkan perubahan tersebut.
+
+### Google Antigravity
+
+Antigravity tidak menyediakan opsi untuk menaikkan batasnya. Sebagai gantinya, buat file `GEMINI.md` di direktori root proyek yang menginstruksikan agent untuk membaca seluruh isi file:
+
+```markdown
+Before starting any task, read `AGENTS.md` in full, in several parts if necessary, and follow every rule it contains.
+```
+
+## Cara Kerja
+
+Kit di-clone ke direktori `.ai-kit`, kemudian dihubungkan ke direktori `.ai`, tempat Laravel Boost mencari guideline dan skill kustom. Selanjutnya, Boost menghasilkan file yang dibaca oleh agent:
+
+```mermaid
+flowchart TD
+    kit[".ai-kit"] -->|dihubungkan ke| ai[".ai/guidelines dan .ai/skills"]
+    ai -->|dibaca oleh| boost["Laravel Boost"]
+    boost -->|menghasilkan| out["CLAUDE.md, AGENTS.md, .claude, .agents"]
+    out -->|dibaca oleh| agent["AI agent"]
+```
+
+Installer memperbarui file `.gitignore` sehingga hanya aturan milik proyek yang masuk ke dalam commit:
+
+| Path | Deskripsi | Masuk Commit |
 | --- | --- | --- |
-| `1.0.0` | 13 | 5 |
+| `.ai-kit` | Repositori Laravel AI Kit | Tidak |
+| `.ai/guidelines`, `.ai/skills` | Symbolic link ke kit | Tidak |
+| `.ai/rules` | Aturan proyek yang dikelola Laravel Boost | Ya |
+| `CLAUDE.md`, `AGENTS.md`, `.claude`, `.agents` | File yang dihasilkan Laravel Boost | Tidak |
 
-Branch `main` selalu berisi versi terbaru. Untuk proyek yang masih memakai Laravel atau Filament lama, pilih tag yang cocok setelah clone:
+## Kustomisasi
+
+Untuk menyesuaikan guideline atau skill, ubah file terkait di direktori `.ai-kit`, lalu perbarui file yang dihasilkan Boost:
 
 ```bash
-cd .ai
-git checkout 1.0.0
-cd ..
 php artisan boost:update
 ```
 
-## Memperbarui
+Hindari mengubah `CLAUDE.md` atau `AGENTS.md` secara langsung karena Boost akan menimpa bagian yang dikelolanya di kedua file tersebut.
 
-Mengambil versi terbaru:
+Direktori `.ai-kit` merupakan repositori Git yang berdiri sendiri. Lakukan commit atas perubahan kamu di dalam direktori tersebut sebelum memperbarui kit. Installer akan menerapkannya kembali di atas versi terbaru.
 
-```bash
-cd .ai
-git pull
-cd ..
-php artisan boost:update
-```
+### Konten Khusus Proyek
 
-Setelah mengedit sendiri file di `.ai`, jalankan perintah `boost:update` yang sama. Folder `.ai` adalah repo git sendiri, jadi commit perubahannya dari dalam folder itu.
+Beberapa file memuat konvensi dari proyek tempat kit ini pertama kali dikembangkan. Tinjau file berikut dan sesuaikan dengan aplikasi kamu:
 
-## Guideline
-
-Aturan yang dimuat agent di setiap sesi. Klik namanya untuk membaca dokumen lengkapnya (dalam bahasa Inggris).
-
-| Guideline | Isinya |
-| --- | --- |
-| [engineering-principles](guidelines/engineering-principles/guidelines.md) | Dasar semua aturan lain: keamanan tindakan, bukti, kebenaran data, keamanan aplikasi, performa, desain, dan verifikasi |
-| [laravel](guidelines/laravel/core.blade.php) | Cara membuat file, model, dan API di Laravel |
-| [modern-php](guidelines/modern-php/guidelines.md) | Strict types dan gaya penulisan sesuai versi PHP yang dipakai aplikasi |
-| [enforce-tests](guidelines/enforce-tests.blade.php) | Setiap perilaku wajib punya tes |
-| [test-design](guidelines/test-design/guidelines.md) | Cara merancang tes yang benar, cepat, dan rapi |
-| [test-conventions](guidelines/test-conventions/guidelines.md) | Letak berkas tes dan alat tes yang dipakai proyek |
-| [test-runs](guidelines/test-runs/guidelines.md) | Perintah tes mana yang dijalankan, kapan, dan cara membaca hasilnya |
-| [test-impact-analysis](guidelines/test-impact-analysis/guidelines.md) | Cara Pest menjalankan ulang hanya tes yang terdampak (Tia), dan batasannya |
-| [pest](guidelines/pest/core.blade.php) | Menulis dan menjalankan tes Pest, serta membuat data tes |
-| [pest-plugin-agent](guidelines/pestphp/pest-plugin-agent/core.blade.php) | Pemeriksaan cepat sekali jalan tanpa berkas tes |
-| [static-analysis](guidelines/static-analysis/guidelines.md) | PHPStan dan type coverage |
-| [duster](guidelines/tightenco/duster/core.blade.php) | Memformat PHP dengan Duster, hanya di file yang diubah |
-| [pint](guidelines/pint/core.blade.php) | Pint hanya dijalankan lewat Duster |
-| [ddev](guidelines/ddev/guidelines.md) | Untuk proyek yang berjalan di DDEV: perintah mana yang berjalan di container, dan cara menjaga databasenya |
-| [debugbar](guidelines/debugbar/guidelines.md) | Baca dulu request yang terekam sebelum menebak penyebab bug |
-| [generated-files](guidelines/generated-files/guidelines.md) | File yang tidak boleh diedit manual |
-| [sub-agents](guidelines/sub-agents/guidelines.md) | Kapan dan bagaimana membagi pekerjaan ke sub-agent |
-| [wrap-up](guidelines/wrap-up/guidelines.md) | Kapan menawarkan skill `wrap-up` |
-
-## Skill
-
-Instruksi yang dimuat agent hanya saat tugasnya membutuhkan.
-
-| Skill | Kapan dipakai |
-| --- | --- |
-| [commit](skills/commit/SKILL.md) | Menulis pesan commit bergaya kernel Linux dan membuat commit-nya |
-| [squash-commit](skills/squash-commit/SKILL.md) | Merangkum satu branch menjadi satu pesan squash merge |
-| [wrap-up](skills/wrap-up/SKILL.md) | Meninjau diff dan menjalankan semua pemeriksaan kualitas sebelum tugas ditutup |
-| [filament-toolkit](skills/filament-toolkit/SKILL.md) | Menulis, meninjau, atau merapikan kode Filament v5 |
-| [filament-toolkit-upgrade](skills/filament-toolkit-upgrade/SKILL.md) | Memperbarui `filament-toolkit` mengikuti rilis Filament (butuh Python 3.15 dan Node.js) |
-| [laravel-best-practices](skills/laravel-best-practices/SKILL.md) | Menulis, meninjau, atau merapikan kode Laravel |
-| [testing-best-practices](skills/testing-best-practices/SKILL.md) | Merancang dan meninjau tes |
-| [debug-using-debugbar](skills/debug-using-debugbar/SKILL.md) | Menyelidiki error dan halaman lambat dari request yang direkam Laravel Debugbar |
-| [laravel-backup](skills/laravel-backup/SKILL.md) | Mengatur backup dengan `spatie/laravel-backup` |
-
-## Sebelum dipakai
-
-Boost memasang semua file di `guidelines/`, tidak bisa dipilih sebagian. Isinya mengasumsikan Pest, Duster, dan PHPStan, dan sebagian masih menggambarkan proyek asalnya. Tinjau dulu bagian berikut, lalu edit atau hapus yang tidak cocok:
-
-- `guidelines/ddev`: hapus kalau proyek tidak memakai DDEV
-- `guidelines/debugbar`
-- `guidelines/generated-files`
-- `guidelines/test-conventions`
+- `guidelines/ddev`
 - `guidelines/test-runs`
-- bagian `Project Conventions` di `skills/filament-toolkit/rules`
+- `skills/debug-using-debugbar`
+- `skills/filament-toolkit/rules` (bagian "Project Conventions")
+- `skills/testing-best-practices/rules` (`performance.md`, `test-conventions.md`, dan `test-runs.md`)
+- `skills/wrap-up` (memerlukan Duster, PHPStan, dan Pest)
 
-## Lisensi dan kredit
+## Daftar Guideline
 
-Dirilis dengan [Lisensi MIT](LICENSE). Skill berikut adalah versi modifikasi dari skill proyek lain, juga berlisensi MIT ([rincian](THIRD_PARTY_LICENSES.md)):
+Guideline dimuat pada awal setiap sesi. Guideline untuk tool yang tidak digunakan oleh aplikasi kamu dikecualikan secara otomatis. Seluruh dokumen ditulis dalam bahasa Inggris.
+
+| Guideline | Deskripsi | Disertakan Jika |
+| --- | --- | --- |
+| [engineering-principles](guidelines/engineering-principles/guidelines.md) | Prinsip dasar mengenai keamanan tindakan, pembuktian, integritas data, keamanan aplikasi, performa, desain, dan verifikasi | Selalu |
+| [skill-routing](guidelines/skill-routing/guidelines.blade.php) | Skill yang diperlukan untuk setiap jenis tugas | Selalu |
+| [laravel](guidelines/laravel/core.blade.php) | Konvensi pembuatan file, model, dan API | Selalu |
+| [modern-php](guidelines/modern-php/guidelines.md) | Strict typing dan idiom sesuai versi PHP yang terpasang | Selalu |
+| [enforce-tests](guidelines/enforce-tests.blade.php) | Kewajiban cakupan pengujian untuk setiap perilaku | Selalu |
+| [sub-agents](guidelines/sub-agents/guidelines.md) | Kriteria pendelegasian pekerjaan kepada sub-agent | Selalu |
+| [wrap-up](guidelines/wrap-up/guidelines.md) | Waktu yang tepat untuk menawarkan skill `wrap-up` | Selalu |
+| [pest](guidelines/pest/core.blade.php) | Penulisan dan eksekusi pengujian Pest, termasuk data uji | Pest terpasang |
+| [pest-plugin-agent](guidelines/pestphp/pest-plugin-agent/core.blade.php) | Verifikasi perilaku tanpa membuat file pengujian | `pestphp/pest-plugin-agent` terpasang |
+| [test-runs](guidelines/test-runs/guidelines.blade.php) | Perintah pengujian, aturan eksekusi, dan interpretasi hasil | `tests/Pest.php` memuat `TIA_OFF` |
+| [test-impact-analysis](guidelines/test-impact-analysis/guidelines.blade.php) | Pemeliharaan state test impact analysis milik Pest | Test impact analysis aktif di `tests/Pest.php` |
+| [static-analysis](guidelines/static-analysis/guidelines.blade.php) | Ketentuan PHPStan dan type coverage | PHPStan terpasang |
+| [duster](guidelines/tightenco/duster/core.blade.php) | Pemformatan dan linting kode dengan Duster | Duster terpasang |
+| [pint](guidelines/pint/core.blade.php) | Pemformatan kode dengan Pint, atau melalui Duster jika tersedia | Pint atau Duster terpasang |
+| [ddev](guidelines/ddev/guidelines.blade.php) | Eksekusi perintah di DDEV dan perlindungan database | `.ddev/config.yaml` tersedia |
+| [debugbar](guidelines/debugbar/guidelines.blade.php) | Diagnosis masalah berdasarkan request yang terekam | Laravel Debugbar terpasang |
+| [generated-files](guidelines/generated-files/guidelines.blade.php) | File yang tidak boleh diubah secara manual | Filament Shield terpasang |
+
+## Daftar Skill
+
+Skill dimuat sesuai kebutuhan, yaitu ketika relevan dengan tugas yang sedang dikerjakan.
+
+| Skill | Deskripsi |
+| --- | --- |
+| [laravel-best-practices](skills/laravel-best-practices/SKILL.md) | Penulisan, peninjauan, dan refactoring kode Laravel |
+| [filament-toolkit](skills/filament-toolkit/SKILL.md) | Penulisan, peninjauan, dan refactoring kode Filament v5 |
+| [filament-toolkit-upgrade](skills/filament-toolkit-upgrade/SKILL.md) | Sinkronisasi `filament-toolkit` dengan rilis Filament terbaru (memerlukan Python 3.15 dan Node.js) |
+| [testing-best-practices](skills/testing-best-practices/SKILL.md) | Perancangan, peninjauan, dan optimasi pengujian |
+| [debug-using-debugbar](skills/debug-using-debugbar/SKILL.md) | Investigasi error dan request lambat yang direkam Laravel Debugbar |
+| [laravel-backup](skills/laravel-backup/SKILL.md) | Konfigurasi backup dengan `spatie/laravel-backup` |
+| [dispatch-sub-agents](skills/dispatch-sub-agents/SKILL.md) | Pendelegasian pekerjaan kepada sub-agent dan verifikasi hasilnya |
+| [commit](skills/commit/SKILL.md) | Penulisan pesan commit dengan gaya kernel Linux |
+| [squash-commit](skills/squash-commit/SKILL.md) | Perangkuman satu branch menjadi satu pesan squash merge |
+| [wrap-up](skills/wrap-up/SKILL.md) | Peninjauan perubahan dan eksekusi seluruh pemeriksaan kualitas sebelum tugas diselesaikan |
+
+## Penghapusan
+
+Untuk menghapus kit dari proyek, jalankan installer dengan opsi `--uninstall`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/muzhawir/laravel-ai-kit/main/install.sh | bash -s -- --uninstall
+```
+
+Aturan proyek di `.ai/rules` tetap dipertahankan. Jika `.ai-kit` memuat perubahan yang belum di-push, installer akan berhenti tanpa menghapus apa pun.
+
+## Kredit
+
+Skill berikut merupakan versi modifikasi dari skill milik proyek open source lain. Lihat [Third-Party Licenses](THIRD_PARTY_LICENSES.md) untuk informasi selengkapnya.
 
 - `laravel-best-practices` dan `testing-best-practices`: [laravel/boost](https://github.com/laravel/boost), Copyright (c) Taylor Otwell
 - `debug-using-debugbar`: [barryvdh/laravel-debugbar](https://github.com/barryvdh/laravel-debugbar), Copyright (C) 2013-present Barry vd. Heuvel
 - `laravel-backup`: [spatie/laravel-backup](https://github.com/spatie/laravel-backup), Copyright (c) Spatie bvba
+
+## Lisensi
+
+Dilisensikan di bawah [lisensi MIT](LICENSE).

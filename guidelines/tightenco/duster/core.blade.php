@@ -1,3 +1,4 @@
+@if (\Composer\InstalledVersions::isInstalled('tightenco/duster'))
 # Duster Code Formatter (FMT)
 
 Replaces the `tightenco/duster` package's Boost rules, whose `duster fix --dirty` also rewrites uncommitted files that are not yours
@@ -30,3 +31,4 @@ reports to cite and names the principles it rests on.
   on the same selection to see it, fix it by hand, and rerun `fix` until it exits 0.
 - **FMT5. A fix is a code change** (EVD2, VER8). It lands after the tests you ran: read its changes in `git diff`, and rerun the tests when
   it changed more than whitespace or import order.
+@endif
