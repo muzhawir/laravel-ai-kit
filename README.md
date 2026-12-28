@@ -21,11 +21,12 @@ To update the kit, run the same command again. The installer requires Git and a 
 The latest version is installed by default. To install a version that matches your Laravel and Filament releases, provide its tag:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/muzhawir/laravel-ai-kit/main/install.sh | bash -s -- 1.0.0
+curl -fsSL https://raw.githubusercontent.com/muzhawir/laravel-ai-kit/main/install.sh | bash -s -- 2.0.0
 ```
 
 | Version | Laravel | Filament |
 | --- | --- | --- |
+| `2.0.0` | 13 | 5 |
 | `1.0.0` | 13 | 5 |
 
 The kit remains on the selected version when it is updated. To switch to the latest version, provide `main` as the version.
