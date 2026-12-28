@@ -1,0 +1,11 @@
+# Regexes (case-insensitive) of IMPORTANT/WARNING/CAUTION callouts that state
+# no rule, so no bullet is required for them.
+#
+# Add a pattern only for a pointer or a demo note whose whole text constrains
+# nothing; a callout that names a risk, a check, or a limit always needs a
+# bullet, even inside a demo section. Re-check every pattern on each release
+# sync: a pattern that matches no callout any more is removed.
+
+# "Before using this feature, please ensure that you have read the security
+# implications": a pointer to a section whose own callouts carry the rules.
+please ensure that you have read

@@ -1,0 +1,25 @@
+# llms.txt pages deliberately not covered, as paths relative to
+# https://filamentphp.com/docs/5.x/
+#
+# A trailing "/" excludes the whole group. Each entry states why its pages hold
+# no rules for application code.
+
+# Product overview, installation, help, and contribution pages.
+introduction/
+
+# Guides for writing and distributing Filament plugins, not for using Filament
+# in an application.
+plugins/
+
+# Filament's UI components used outside panels (Blade components); outside this
+# toolkit's scope.
+components/
+
+# Tutorial walkthrough; every rule it shows is stated on the reference pages.
+getting-started.md
+
+# Server setup, not application code.
+deployment.md
+
+# Upgrade steps from v4, applied once.
+upgrade-guide.md

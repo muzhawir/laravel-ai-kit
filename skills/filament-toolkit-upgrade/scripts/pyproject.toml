@@ -1,0 +1,22 @@
+# Lint, format, and type-check settings for ftk.py, ftklib, and tests, read by
+# ruff and basedpyright (CLI and editor). The scripts use the standard library
+# only and need Python 3.15 or newer, so both tools target 3.15.
+
+[tool.ruff]
+line-length = 88
+target-version = "py315"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "C4", "PTH", "RET", "PL", "RUF"]
+
+[tool.basedpyright]
+pythonVersion = "3.15"
+typeCheckingMode = "recommended"
+# argparse sets Namespace attributes and unittest runs setUp() outside __init__(),
+# so both declare attributes this rule calls uninitialized.
+reportUninitializedInstanceVariable = false
+# Ignored results are deliberate here (argparse.add_argument, Path.write_text,
+# subprocess.run with check=True); `_ =` before each would add noise only.
+reportUnusedCallResult = false
+# ruff format wraps a long message as adjacent string literals inside parentheses.
+reportImplicitStringConcatenation = false
