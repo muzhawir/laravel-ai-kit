@@ -45,7 +45,7 @@ Write a browser test only for JavaScript behavior that an HTTP test cannot reach
 
 The plugin runs browser tests as normal Pest tests, so they need no separate suite. Put them in `tests/Browser` to separate them from faster tests and run the directory with one command.
 
-- Never run `vendor/bin/pest`. Tests run only as RUN1 in the Test Runs guideline (`.ai/guidelines/test-runs/guidelines.md`) says, which allows no `--debug`, `--headed`, or `--browser` option. How a browser test runs here is the user's decision when Playwright is set up.
+- Never run `vendor/bin/pest`. Tests run only as RUN1 in the Test Runs guideline (`.ai/guidelines/test-runs/guidelines.blade.php`) says, which allows no `--debug`, `--headed`, or `--browser` option. How a browser test runs here is the user's decision when Playwright is set up.
 - The run needs Playwright and a browser where the tests run. Installing them is a dependency change: propose it and wait for the user's approval (DSG5, EVD6).
 - Fetch `https://pestphp.com/docs/browser-testing` for the interactions, the assertions, and the devices that the plugin gives.
 

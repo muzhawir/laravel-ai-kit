@@ -1,3 +1,4 @@
+@if (file_exists(base_path('.ddev/config.yaml')))
 # Development Environment (DEV)
 
 The app runs in a [DDEV](https://docs.ddev.com) project (`type: laravel`): a web container serving PHP through Laravel Octane on
@@ -52,3 +53,4 @@ reports to cite and names the principles it rests on.
 - **DEV8. A worktree shares this checkout's containers** (EVD1, SAF5). DDEV mounts only the main checkout: `ddev` run from a git worktree
   executes the main checkout's code against the same containers, databases, test lock, and Tia state. Never send work that runs `ddev`
   into a worktree, a sub-agent's included (AGT4).
+@endif

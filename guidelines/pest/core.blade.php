@@ -1,3 +1,4 @@
+@if (\Composer\InstalledVersions::isInstalled('pestphp/pest'))
 # Pest (PEST)
 
 Replaces Boost's Pest core rules, which call `vendor/bin/pest` directly. Look up the Pest API of the installed major version in Boost
@@ -34,3 +35,4 @@ for reports to cite and names the principles it rests on.
       under `travelTo()` a date can land after the frozen today and flip outcomes at random.
 - **PEST6. A test is part of the application** (SAF1, VER6). Never delete a test or test file without the user's approval; change or skip
   one only as VER6 allows.
+@endif

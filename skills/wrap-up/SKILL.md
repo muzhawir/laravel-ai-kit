@@ -8,15 +8,15 @@ metadata:
     governed-by: ".ai/guidelines/engineering-principles/guidelines.md"
     depends-on:
         - ".ai/guidelines/pest/core.blade.php"
-        - ".ai/guidelines/test-runs/guidelines.md"
-        - ".ai/guidelines/test-impact-analysis/guidelines.md"
-        - ".ai/guidelines/test-conventions/guidelines.md"
-        - ".ai/guidelines/static-analysis/guidelines.md"
+        - ".ai/guidelines/test-runs/guidelines.blade.php"
+        - ".ai/guidelines/test-impact-analysis/guidelines.blade.php"
+        - ".ai/guidelines/static-analysis/guidelines.blade.php"
         - ".ai/guidelines/tightenco/duster/core.blade.php"
         - ".ai/guidelines/modern-php/guidelines.md"
         - ".ai/guidelines/sub-agents/guidelines.md"
-        - ".ai/guidelines/generated-files/guidelines.md"
+        - ".ai/guidelines/generated-files/guidelines.blade.php"
         - ".ai/guidelines/wrap-up/guidelines.md"
+        - ".ai/skills/dispatch-sub-agents/SKILL.md"
         - ".ai/skills/filament-toolkit/SKILL.md"
         - ".ai/skills/laravel-best-practices/SKILL.md"
         - ".ai/skills/testing-best-practices/SKILL.md"
@@ -56,8 +56,9 @@ separately.
 ### 1. Scope
 
 - Run `git status --short --untracked-files=all` and `git diff --stat HEAD`. Every changed, added, deleted, and untracked file is the
-  scope. `.ai/` is a separate repository that the project ignores, so these commands never show it: run both again with `git -C .ai` and
-  add what they list. If nothing changed in either repository since its last commit, say so and stop.
+  scope. `.ai/guidelines` and `.ai/skills` link into `.ai-kit/`, a separate repository that the project ignores, so these commands never
+  show their changes: run both again with `git -C .ai-kit` and add what they list. If nothing changed in either repository since its last
+  commit, say so and stop.
 - Separate your own changes of this session from the rest (SAF5); name the rest in the report.
 - **App scope:** any file outside `docs/`, `.ai/`, `.claude/`, and the Markdown files at the repository root. With no app scope, steps
   5–8 do not apply: report each as "not run: no app change". With any, all four run.
@@ -76,11 +77,11 @@ Read each loaded skill's instructions and the rule files steps 3–4 select. A r
 
 ### 3. Read the whole diff
 
-Read `git diff HEAD`, `git -C .ai diff HEAD`, and every untracked file of both repositories in full, line by line, as if a stranger wrote
+Read `git diff HEAD`, `git -C .ai-kit diff HEAD`, and every untracked file of both repositories in full, line by line, as if a stranger wrote
 it (HNT1). Check at least:
 
 - It does what the task asked, and every artifact it affects changed with it (WRK1): callers, tests, translations, docs, config examples,
-  and, for a changed `.ai/guidelines/**` file, its copy in `CLAUDE.md` and `AGENTS.md`, word for word.
+  and, for a changed `.ai/guidelines/**` file, its rendered copy in `CLAUDE.md` and `AGENTS.md`, word for word.
 - No debris (DSG4): debug output (`dd(`, `dump(`, `ray(`, `var_dump(`), commented-out code, unused imports, stale comments, `TODO`s.
 - No secret or personal data in code, fixtures, messages, or logs (SEC4).
 - Every new PHP file declares strict types (MPHP1).
@@ -125,7 +126,7 @@ Run `php artisan config:clear`, then one of these with the Bash tool's `run_in_b
   `--fresh`, or `--ci`.
 - **PR mode:** `TIA_OFF=1 php artisan test --parallel --compact --no-ansi | grep -Ev '^  [.st!⨯]+$'`. Never purge for it.
 - **After a runtime change Tia does not fingerprint** (database server version, PHP patch release, PHP extension, container image): run the
-  purge command of TIA3, then the default run, which reports `fresh graph`. Purge for nothing else: not after a refactor, and not for a
+  purge command in `/testing-best-practices` `rules/test-runs.md` (TIA3), then the default run, which reports `fresh graph`. Purge for nothing else: not after a refactor, and not for a
   stale or unreadable graph, which Tia rebuilds by itself.
 
 Judge the run by its `Tests:` line (RUN5); no `Tests:` line means it crashed. A failure is the task's until shown otherwise (VER7): rerun a
@@ -149,7 +150,7 @@ End the report with these lines, in the user's language and in this order:
    For example:
    `Jangan lupa jalankan /laravel-boost:laravel-code-simplifier pada perubahan ini; kalau ia mengubah kode, jalankan /wrap-up lagi sebelum commit.`
    In PR mode, the rerun is `/wrap-up pr`.
-2. When `git status --short` or `git -C .ai status --short` is not empty, a reminder, not a question, naming each repository that has
+2. When `git status --short` or `git -C .ai-kit status --short` is not empty, a reminder, not a question, naming each repository that has
    changes. For example:
    `Jangan lupa commit dulu sebelum ganti konteks agar riwayat rapi.`
 3. Outside PR mode, for example:

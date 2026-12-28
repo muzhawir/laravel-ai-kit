@@ -1,3 +1,4 @@
+@if (\Composer\InstalledVersions::isInstalled('phpstan/phpstan'))
 # Static Analysis (STA)
 
 The type gates this project runs on `app/`: PHPStan and Pest's type coverage. Each rule has an ID (e.g. STA2) for reports to cite and
@@ -11,3 +12,4 @@ names the principles it rests on.
   share of typed parameters, returns, and properties in `app/` and runs no tests. The `grep` keeps only the files below 100% and the
   `Total:` line, which must stay at 99.0% or more, with no file the task changed in the list. `artisan test` strips `--min` before Pest
   sees it, so `--min=<percent>` never fails the run.
+@endif
